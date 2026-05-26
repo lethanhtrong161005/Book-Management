@@ -1,0 +1,154 @@
+### ============================================================
+### Bookstore Order Management – Happy Case Full Flow
+### Chạy theo thứ tự từ trên xuống
+### Tool hỗ trợ: VS Code REST Client, IntelliJ HTTP Client
+### ============================================================
+
+@baseUrl = http://localhost:8080
+
+### ============================================================
+### [UC1] Search Books – Tìm kiếm tất cả sách
+### REQ: Pre-condition PC-2
+### ============================================================
+GET {{baseUrl}}/api/books
+Accept: application/json
+
+###
+
+### ============================================================
+### [UC1] Search Books by keyword – Tìm sách theo từ khóa
+### REQ: UC1 – Search Book
+### ============================================================
+GET {{baseUrl}}/api/books?keyword=clean
+Accept: application/json
+
+###
+
+### ============================================================
+### [UC2] View Book Detail – Xem chi tiết sách ID=1 (Clean Code)
+### REQ: UC2 – View Book Detail
+### ============================================================
+GET {{baseUrl}}/api/books/1
+Accept: application/json
+
+###
+
+### ============================================================
+### [UC2] View Book Detail – Xem chi tiết sách ID=3 (Spring Boot in Action)
+### REQ: UC2 – View Book Detail
+### ============================================================
+GET {{baseUrl}}/api/books/3
+Accept: application/json
+
+###
+
+### ============================================================
+### [Pre-condition] Get Customer Info
+### REQ: PC-1 – Khách hàng đã đăng nhập
+### ============================================================
+GET {{baseUrl}}/api/customers/1
+Accept: application/json
+
+###
+
+### ============================================================
+### [REQ-01 | REQ-02 | REQ-03] CHECKOUT
+### Step 1: Tạo đơn hàng, soft-lock kho        → UC4, UC5
+### Step 2: Tính tổng tiền                      → UC6
+### Step 3: Kích hoạt thanh toán (mock)         → UC7
+###
+### Expected: status=PENDING_PAYMENT, totalAmount=700000
+###   Clean Code   x2 = 500000
+###   Spring Boot  x1 = 200000
+###   Total           = 700000
+### ============================================================
+POST {{baseUrl}}/api/orders/checkout
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "items": [
+    { "bookId": 1, "quantity": 2 },
+    { "bookId": 3, "quantity": 1 }
+  ]
+}
+
+###
+
+### ============================================================
+### [REQ-04 | REQ-05] PAYMENT CALLBACK (Webhook Mock)
+### Step 4: Ghi nhận thanh toán thành công      → UC8
+### Step 5: Trừ kho cứng                        → UC9
+###         Cập nhật soldCount                  → UC10
+###         Xuất hóa đơn                        → UC11
+###         Gửi thông báo                       → UC12
+###
+### Expected: status=PROCESSING, message="Đặt mua sách thành công!"
+### NOTE: Thay {orderId} = 1 (từ bước Checkout ở trên)
+### ============================================================
+POST {{baseUrl}}/api/orders/1/payment-callback
+Content-Type: application/json
+
+{
+  "transactionCode": "MOCK_TXN_1716700000000",
+  "paymentMethod": "VNPAY"
+}
+
+###
+
+### ============================================================
+### [Verify] Get Order Detail – Kiểm tra toàn bộ đơn hàng
+### Expected: status=PROCESSING, items, payment, invoice đầy đủ
+### ============================================================
+GET {{baseUrl}}/api/orders/1
+Accept: application/json
+
+###
+
+### ============================================================
+### [Verify | UC11] Get Invoice – Xem hóa đơn theo đơn hàng
+### Expected: invoiceId, issuedDate, pdfUrl
+### ============================================================
+GET {{baseUrl}}/api/invoices/1
+Accept: application/json
+
+###
+
+### ============================================================
+### [Error Case] Checkout với kho không đủ hàng
+### Expected: 400 Bad Request – "Kho không đủ hàng"
+### ============================================================
+POST {{baseUrl}}/api/orders/checkout
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "items": [
+    { "bookId": 4, "quantity": 9999 }
+  ]
+}
+
+###
+
+### ============================================================
+### [Error Case] Payment Callback trên đơn hàng sai trạng thái
+### Expected: 400 Bad Request – "không ở trạng thái PENDING_PAYMENT"
+### ============================================================
+POST {{baseUrl}}/api/orders/1/payment-callback
+Content-Type: application/json
+
+{
+  "transactionCode": "MOCK_TXN_DUPLICATE",
+  "paymentMethod": "MOMO"
+}
+
+###
+
+### ============================================================
+### [Error Case] Book không tồn tại
+### Expected: 400 Bad Request – "Không tìm thấy sách"
+### ============================================================
+GET {{baseUrl}}/api/books/999
+Accept: application/json
+
+###

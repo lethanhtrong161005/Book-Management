@@ -1,0 +1,86 @@
+# ==========================================
+# 1. Các file môi trường & Bí mật (BẮT BUỘC BỎ)
+# ==========================================
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+*.p12
+
+# ==========================================
+# 2. NodeJS / Frontend (React, Vue, Angular)
+# ==========================================
+node_modules/
+/dist
+/build
+.npm
+.eslintcache
+.prettiercache
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# ==========================================
+# 3. Java / Spring Boot / Maven / Gradle
+# ==========================================
+# Maven
+target/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+
+# Gradle
+.gradle/
+/build/
+
+# ==========================================
+# 4. C# / .NET Core
+# ==========================================
+bin/
+obj/
+*.suo
+*.user
+*.sln.docstates
+
+# ==========================================
+# 5. Các IDE và Editor (VS Code, IntelliJ, Eclipse)
+# ==========================================
+# JetBrains (IntelliJ, WebStorm, v.v.)
+.idea/
+*.iws
+*.iml
+*.ipr
+
+# Visual Studio Code
+.vscode/
+!.vscode/extensions.json
+.history/
+
+# Eclipse
+.metadata/
+.classpath
+.project
+.settings/
+
+# OS rác (Mac và Windows)
+.DS_Store
+Thumbs.db
+
+# ==========================================
+# 6. Database & Docker
+# ==========================================
+.docker/
+mysql_data/
+pg_data/
+*.db
+*.sqlite
+
+# ==========================================
+# 7. File tài liệu / Output đặc thù của bạn
+# ==========================================
+# Loại bỏ các file hóa đơn PDF tự động sinh ra khi test hệ thống
+*.pdf
+/invoices
